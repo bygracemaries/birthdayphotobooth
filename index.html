@@ -119,18 +119,22 @@
   .shutter:active { transform: scale(.94); }
   .shutter:disabled { opacity: .4; cursor: not-allowed; }
   .shutter-label { text-align: center; color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .upload-btn { display: block; margin: 14px auto 0; }
   /* ---- sticker editor ---- */
   .editor {
     position: fixed; inset: 0; z-index: 15; background: rgba(18,18,18,.94);
     display: flex; gap: 20px; padding: 16px; justify-content: center; align-items: stretch;
+    height: 100vh; height: 100dvh;           /* dvh = the part of the screen iPhone Safari actually shows */
+    overscroll-behavior: contain;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
   .editor[hidden] { display: none; }
   .ed-stage-wrap { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
   .ed-stage { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; }
-  .ed-stage .base { display: block; max-height: calc(100vh - 32px); max-width: 100%; pointer-events: none; border-radius: 4px; }
+  .ed-stage .base { display: block; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); max-width: 100%; pointer-events: none; border-radius: 4px; }
   .stk { position: absolute; left: 0; top: 0; touch-action: none; cursor: grab; }
   .stk:active { cursor: grabbing; }
-  .stk img { width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-drag: none; }
+  .stk img { width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
   .stk.sel { outline: 1.5px dashed #121212; outline-offset: 4px; box-shadow: 0 0 0 5px rgba(255,255,255,.6); }
   .stk .h {
     display: none; position: absolute; width: 30px; height: 30px; border-radius: 50%;
@@ -140,19 +144,31 @@
   .stk.sel .h { display: grid; }
   .h-rot { right: -20px; bottom: -20px; cursor: nwse-resize; }
   .h-del { left: -20px; top: -20px; cursor: pointer; }
+  .h-move { right: -20px; top: -20px; cursor: move; }
+  .h-dup { left: -20px; bottom: -20px; cursor: copy; }
+  /* bigger, easier-to-hit handles on touch screens */
+  @media (pointer: coarse) {
+    .stk .h { width: 40px; height: 40px; }
+    .h-rot { right: -26px; bottom: -26px; }
+    .h-del { left: -26px; top: -26px; }
+    .h-move { right: -26px; top: -26px; }
+    .h-dup { left: -26px; bottom: -26px; }
+    .stk .h svg { width: 20px; height: 20px; }
+  }
   .ed-side {
     flex: 0 0 330px; width: 330px; background: var(--paper-2); border-radius: 18px; padding: 16px;
     display: flex; flex-direction: column; gap: 12px; min-height: 0;
   }
   .ed-title { margin: 0; font: 400 34px "Picnic Club", Georgia, serif; }
   .ed-hint { margin: -6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
-  .tray { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; overflow-y: auto; flex: 1 1 auto; min-height: 120px; align-content: start; padding: 2px; }
+  .tray { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; overflow-y: auto; flex: 1 1 auto; min-height: 120px; align-content: start; padding: 2px; touch-action: pan-y; overscroll-behavior: contain; }
   .tray button {
     aspect-ratio: 1; background: #ece8df; border: 1px solid var(--line); border-radius: 12px;
     padding: 6px; cursor: grab; touch-action: pan-y; transition: transform .12s, background .12s;
   }
   .tray button:hover { background: #e2ddd2; transform: rotate(-3deg) scale(1.04); }
-  .tray img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+  .tray img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+  .ed-tools button, .ed-actions .btn { touch-action: manipulation; }
   .ed-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .ed-tools button {
     padding: 8px 4px; border-radius: 10px; border: 1px solid var(--ink); background: transparent; color: var(--ink);
@@ -170,8 +186,8 @@
   @media (max-width: 760px) {
     .editor { flex-direction: column; gap: 10px; padding: 10px; }
     .ed-stage-wrap { flex: 1 1 0; }
-    .ed-stage .base { max-height: calc(100vh - 46vh - 30px); }
-    .ed-side { flex: 0 0 auto; width: auto; height: 46vh; padding: 12px; gap: 8px; }
+    .ed-stage .base { max-height: calc(54vh - 30px); max-height: calc(54dvh - 30px); }
+    .ed-side { flex: 0 0 auto; width: auto; height: 46vh; height: 46dvh; padding: 12px; gap: 8px; }
     .ed-title, .ed-hint { display: none; }
     .tray { grid-template-columns: repeat(5, minmax(0, 1fr)); flex: 1 1 0; min-height: 60px; }
     .ed-tools button { padding: 7px 2px; font-size: 12px; }
@@ -210,6 +226,14 @@
   .modal-card img { max-height: 86vh; max-width: min(90vw, 520px); border-radius: 4px; box-shadow: 0 30px 80px rgba(0,0,0,.6); animation: develop 1.2s ease-out; }
   @keyframes develop { from { filter: brightness(2.2) contrast(.6); transform: translateY(16px) rotate(-2deg); } to { filter: none; transform: none; } }
   .modal-actions { display: flex; flex-direction: column; gap: 10px; min-width: 180px; }
+  /* phones: keep the strip and all four buttons on screen */
+  @media (max-width: 640px) {
+    .modal { overflow-y: auto; place-items: start center; padding: 12px; }
+    .modal-card { gap: 14px; }
+    .modal-card img { max-height: 62vh; max-height: 62dvh; max-width: 92vw; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; min-width: 0; }
+    .modal-actions .btn { padding: 12px 10px; }
+  }
   .btn { padding: 14px 18px; border-radius: 999px; border: 0; font: 700 15px "DM Sans", sans-serif; cursor: pointer; text-align: center; text-decoration: none; }
   .btn-primary { background: var(--paper-2); color: var(--ink); }
   .btn-ghost { background: transparent; color: var(--paper-2); border: 1px solid rgba(255,255,255,.4); }
@@ -243,6 +267,8 @@
         <div>
           <button class="shutter" id="shutter" aria-label="Take photos" disabled></button>
           <div class="shutter-label">Tap or press <span class="kbd">Space</span></div>
+          <button class="chip upload-btn" id="uploadBtn" type="button">Upload photos</button>
+          <input type="file" id="fileInput" accept="image/*" multiple hidden>
         </div>
       </div>
     </div>
@@ -324,7 +350,7 @@
   </div>
   <div class="ed-side">
     <h2 class="ed-title">Stickers</h2>
-    <p class="ed-hint">Tap or drag a sticker onto your strip. Drag to move it, use the corner handle to resize &amp; tilt, or pinch on a touch screen.</p>
+    <p class="ed-hint">Tap or drag a sticker onto your strip. Drag it to move it. The corner buttons move, resize &amp; tilt, duplicate or remove it. Two-finger pinch works too.</p>
     <div class="tray" id="tray"></div>
     <div class="ed-tools" id="edTools">
       <button data-act="smaller" title="Smaller">− Size</button>
@@ -333,7 +359,7 @@
       <button data-act="rotr" title="Tilt right">Tilt right</button>
       <button data-act="flip" title="Flip">Flip</button>
       <button data-act="front" title="Bring to front">Front</button>
-      <button data-act="copy" title="Duplicate">Copy</button>
+      <button data-act="copy" title="Duplicate">Duplicate</button>
       <button data-act="delete" title="Remove sticker">Remove</button>
     </div>
     <div class="ed-actions">
@@ -367,7 +393,7 @@
       : 'Type your own message, or leave it as is';
   };
   const photos = []; // { url, blob, name }
-  let current = null, busy = false;
+  let current = null, busy = false, camReady = false;
 
 
   // ---- option chips ----
@@ -418,6 +444,7 @@
       video.srcObject = stream;
       await video.play();
       camMsg.hidden = true;
+      camReady = true;
       shutter.disabled = false;
     } catch (err) {
       camMsg.innerHTML = `<div><strong>Couldn't start the camera</strong>${err.name === 'NotAllowedError'
@@ -469,19 +496,55 @@
     countdownEl.innerHTML = '';
   }
 
-  function grabFrame() {
-    const vw = video.videoWidth, vh = video.videoHeight;
-    const target = 4 / 3; // centre-crop to 4:3
-    let sw = vw, sh = vh;
-    if (vw / vh > target) sw = vh * target; else sh = vw / target;
-    const sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+  // crop any picture to a 4:3 frame and apply the chosen filter
+  function frameFrom(src, w, h, tallBias) {
+    const target = 4 / 3;
+    let sw = w, sh = h;
+    if (w / h > target) sw = h * target; else sh = w / target;
+    // for tall phone photos keep more of the top, where faces usually are
+    const sx = (w - sw) / 2, sy = (h - sh) * (tallBias ? 0.3 : 0.5);
     const c = document.createElement('canvas');
     c.width = 1200; c.height = 900;
-    // the preview is mirrored like a selfie; the saved photo is not, so signs read correctly
-    c.getContext('2d').drawImage(video, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    c.getContext('2d').drawImage(src, sx, sy, sw, sh, 0, 0, c.width, c.height);
     filterPixels(c, settings.filter);
     return c;
   }
+
+  // the preview is mirrored like a selfie; the saved photo is not, so signs read correctly
+  const grabFrame = () => frameFrom(video, video.videoWidth, video.videoHeight, false);
+
+  async function frameFromFile(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      return frameFrom(img, img.naturalWidth, img.naturalHeight, true);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  // upload 1–4 photos from the device instead of using the camera
+  const fileInput = $('fileInput');
+  $('uploadBtn').onclick = () => { if (!busy) fileInput.click(); };
+  fileInput.addEventListener('change', async () => {
+    const picked = [...fileInput.files];
+    fileInput.value = '';
+    if (!picked.length || busy) return;
+    if (picked.length > 4) alert('A strip holds up to 4 photos, so the first 4 will be used.');
+    const files = picked.slice(0, 4);
+    busy = true; shutter.disabled = true;
+    try {
+      const shots = [];
+      for (const f of files) shots.push(await frameFromFile(f));
+      await finishStrip(shots);
+    } catch {
+      alert("Sorry, one of those photos couldn't be opened. Please try a different one.");
+    } finally {
+      busy = false; shutter.disabled = !camReady;
+    }
+  });
 
   async function runSession() {
     if (busy || shutter.disabled) return;
@@ -497,6 +560,13 @@
       renderDots(i + 1);
       if (i < n - 1) await wait(700);
     }
+    await finishStrip(shots);
+    busy = false; shutter.disabled = false;
+    renderDots(0);
+  }
+
+  // build the strip from the shots, save it and show it
+  async function finishStrip(shots) {
     try { await document.fonts.load('400 72px "Picnic Club"'); } catch {}
     const canvas = compose(shots);
     const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.92));
@@ -510,9 +580,7 @@
     dbSave(photo);
     renderGallery();
     openModal(photo);
-    busy = false; shutter.disabled = false;
     tagInput.value = ''; // next guest starts fresh with the default tag
-    renderDots(0);
     dotBurst();
   }
 
@@ -791,8 +859,20 @@
     ed = { photo, items: [], sel: null, W: edBase.naturalWidth, H: edBase.naturalHeight };
     modal.hidden = true;
     editor.hidden = false;
+    lockPageScroll(true);
     syncTools();
   }
+
+  // stop the page behind the editor from scrolling or zooming while stickers are dragged
+  function lockPageScroll(on) {
+    document.documentElement.style.overflow = on ? 'hidden' : '';
+    document.body.style.overflow = on ? 'hidden' : '';
+  }
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) =>
+    editor.addEventListener(t, (e) => e.preventDefault()));   // iPhone Safari page pinch-zoom
+  editor.addEventListener('touchmove', (e) => {
+    if (!e.target.closest('.tray')) e.preventDefault();       // only the sticker tray may scroll
+  }, { passive: false });
 
   function closeEditor(showPhoto) {
     if (!ed) return;
@@ -800,6 +880,7 @@
     const p = showPhoto || ed.photo;
     ed = null; gesture = null; pointers.clear();
     editor.hidden = true;
+    lockPageScroll(false);
     openModal(p);
   }
 
@@ -822,7 +903,9 @@
     el.append(img);
     el.insertAdjacentHTML('beforeend',
       '<span class="h h-del" title="Remove"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>' +
-      '<span class="h h-rot" title="Drag to resize & tilt"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M13 2.5v3h-3"/></svg></span>');
+      '<span class="h h-rot" title="Drag to resize & tilt"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M13 2.5v3h-3"/></svg></span>' +
+      '<span class="h h-move" title="Drag to move"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.5v13M1.5 8h13M8 1.5 6 3.5M8 1.5l2 2M8 14.5l-2-2M8 14.5l2-2M1.5 8l2-2M1.5 8l2 2M14.5 8l-2-2M14.5 8l-2 2"/></svg></span>' +
+      '<span class="h h-dup" title="Duplicate"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2"/></svg></span>');
     const it = from
       ? { ...from, x, y, el, img }
       : { i, x, y, el, img, w: ed.W * 0.3, ratio: (src.naturalHeight || 1) / (src.naturalWidth || 1), rot: Math.round((Math.random() - 0.5) * 16), flip: false };
@@ -831,6 +914,10 @@
     place(it); select(it);
     return it;
   }
+
+  // copy a sticker (same size, tilt and flip), nudged so it doesn't sit exactly on top
+  const duplicate = (it) =>
+    addSticker(it.i, Math.min(it.x + ed.W * 0.06, ed.W), Math.min(it.y + ed.W * 0.06, ed.H), it);
 
   function removeItem(it) {
     it.el.remove();
@@ -858,7 +945,7 @@
       case 'rotr': it.rot += 10; break;
       case 'flip': it.flip = !it.flip; break;
       case 'front': ed.items = ed.items.filter((x) => x !== it).concat(it); edStage.appendChild(it.el); break;
-      case 'copy': addSticker(it.i, Math.min(it.x + ed.W * 0.05, ed.W), Math.min(it.y + ed.W * 0.05, ed.H), it); return;
+      case 'copy': duplicate(it); return;
       case 'delete': removeItem(it); return;
     }
     place(it);
@@ -881,11 +968,21 @@
 
   edStage.addEventListener('pointerdown', (e) => {
     if (!ed) return;
+    // a second finger anywhere on the strip turns the current drag into a pinch
+    // (before, it had to land on the sticker itself, or it deselected the sticker)
+    if (gesture && pointers.size >= 1 && !pointers.has(e.pointerId)) {
+      e.preventDefault();
+      try { edStage.setPointerCapture(e.pointerId); } catch {}
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      gesture = startPinch(gesture.item);
+      return;
+    }
     const stk = e.target.closest('.stk');
     if (!stk) { select(null); return; }
     const it = ed.items.find((x) => x.el === stk);
     e.preventDefault();
     if (e.target.closest('.h-del')) { removeItem(it); return; }
+    if (e.target.closest('.h-dup')) { duplicate(it); return; }
     select(it);
     try { edStage.setPointerCapture(e.pointerId); } catch {}
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
